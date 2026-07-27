@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>practica.sql — Procedimientos, funciones y cursores</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <div class="titlebar">
+    <button id="menu-toggle" class="icon-btn menu-toggle-btn" title="Menú" aria-label="Abrir menú de categorías">
+      <i class="ti ti-menu-2" aria-hidden="true"></i>
+    </button>
+    <div class="traffic-lights"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+    <div class="tabs">
+      <div class="tab active"><i class="ti ti-file-code" aria-hidden="true"></i> practica.sql</div>
+    </div>
+    <button id="zen-toggle" class="icon-btn" title="Modo zen" aria-label="Alternar modo zen">
+      <i class="ti ti-focus-2" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar">
+      <p class="sidebar-title">Explorador</p>
+      <button class="tree-item active" data-topic="todos">
+        <i class="ti ti-folder" aria-hidden="true"></i> Todos <span class="count" id="count-todos"></span>
+      </button>
+      <button class="tree-item" data-topic="procedimientos">
+        <i class="ti ti-folder" aria-hidden="true"></i> Procedimientos <span class="count" id="count-procedimientos"></span>
+      </button>
+      <button class="tree-item" data-topic="funciones">
+        <i class="ti ti-folder" aria-hidden="true"></i> Funciones <span class="count" id="count-funciones"></span>
+      </button>
+      <button class="tree-item" data-topic="cursores">
+        <i class="ti ti-folder" aria-hidden="true"></i> Cursores <span class="count" id="count-cursores"></span>
+      </button>
+
+      <button id="shuffle-btn" class="tree-action">
+        <i class="ti ti-arrows-shuffle" aria-hidden="true"></i> Aleatorio
+      </button>
+      <button id="reset-btn" class="tree-action">
+        <i class="ti ti-refresh" aria-hidden="true"></i> Reiniciar puntaje
+      </button>
+    </aside>
+
+    <main class="editor" id="editor"></main>
+  </div>
+
+  <div class="statusbar">
+    <span><i class="ti ti-database" aria-hidden="true"></i> <span class="label-text">SQL Server</span></span>
+    <span id="status-exercise"></span>
+    <span id="status-score">Puntaje: 0 / 0</span>
+    <span class="status-spacer"></span>
+    <button id="prev-btn" class="status-btn" aria-label="Ejercicio anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+    <button id="next-btn" class="status-btn"><span class="label-text">Siguiente</span> <i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+  </div>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>
