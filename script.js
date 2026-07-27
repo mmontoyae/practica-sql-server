@@ -776,10 +776,139 @@ BEGIN
             EXEC sp_inserta_errores
         END
     END CATCH
+END`},
+{id:'c16',topic:'cursores',mode:'completar',title:'Cursores anidados con tabla temporal',prompt:'Completa este procedimiento con un cursor anidado dentro de otro, que calcula la cantidad de espacios físicos por cada combinación de institución y tipo, guardando el resultado en una tabla temporal.',
+template:`CREATE PROCEDURE dbo.sp_conteo_institucion_tipo AS
+BEGIN
+    {{b1}} TABLE #resultado (id_institucion INT, id_tipo INT, cantidad INT)
+
+    DECLARE @id_inst INT
+    DECLARE cur_inst CURSOR FOR
+        SELECT id_institucion FROM institucion WHERE estado = 'A'
+    OPEN cur_inst
+    FETCH NEXT FROM cur_inst INTO @id_inst
+
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        DECLARE @id_tipo INT
+        DECLARE cur_tipo CURSOR FOR
+            SELECT id_tipo_espacio_fisico FROM tipo_espacio_fisico WHERE estado = 'A'
+        OPEN cur_tipo
+        FETCH NEXT FROM cur_tipo INTO @id_tipo
+
+        WHILE @@FETCH_STATUS = 0
+        BEGIN
+            DECLARE @cant INT
+            SELECT @cant = COUNT(*)
+            FROM espacio_fisico
+            WHERE id_institucion = @id_inst AND id_tipo_espacio_fisico = @id_tipo
+
+            {{b2}} INTO #resultado VALUES (@id_inst, @id_tipo, @cant)
+
+            FETCH NEXT FROM cur_tipo INTO @id_tipo
+        END
+
+        {{b3}} cur_tipo
+        DEALLOCATE cur_tipo
+
+        FETCH NEXT FROM cur_inst INTO @id_inst
+    END
+
+    CLOSE cur_inst
+    DEALLOCATE cur_inst
+
+    SELECT * FROM #resultado
+END`,
+blanks:{b1:'CREATE',b2:'INSERT',b3:'CLOSE'}},
+{id:'c17',topic:'cursores',mode:'escribir',title:'Conteo de espacios por institución y tipo',prompt:'Crea un procedimiento con cursores anidados que recorra cada institución y, dentro de ella, cada tipo de espacio físico. Para cada combinación, calcula la cantidad de espacios físicos y almacena el resultado (id_institucion, id_tipo, cantidad) en una tabla temporal.',
+solution:`CREATE PROCEDURE dbo.sp_conteo_institucion_tipo AS
+BEGIN
+    CREATE TABLE #resultado (id_institucion INT, id_tipo INT, cantidad INT)
+
+    DECLARE @id_inst INT
+    DECLARE cur_inst CURSOR FOR
+        SELECT id_institucion FROM institucion WHERE estado = 'A'
+    OPEN cur_inst
+    FETCH NEXT FROM cur_inst INTO @id_inst
+
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        DECLARE @id_tipo INT
+        DECLARE cur_tipo CURSOR FOR
+            SELECT id_tipo_espacio_fisico FROM tipo_espacio_fisico WHERE estado = 'A'
+        OPEN cur_tipo
+        FETCH NEXT FROM cur_tipo INTO @id_tipo
+
+        WHILE @@FETCH_STATUS = 0
+        BEGIN
+            DECLARE @cant INT
+            SELECT @cant = COUNT(*)
+            FROM espacio_fisico
+            WHERE id_institucion = @id_inst AND id_tipo_espacio_fisico = @id_tipo
+
+            INSERT INTO #resultado VALUES (@id_inst, @id_tipo, @cant)
+
+            FETCH NEXT FROM cur_tipo INTO @id_tipo
+        END
+
+        CLOSE cur_tipo
+        DEALLOCATE cur_tipo
+
+        FETCH NEXT FROM cur_inst INTO @id_inst
+    END
+
+    CLOSE cur_inst
+    DEALLOCATE cur_inst
+
+    SELECT * FROM #resultado
+END`},
+{id:'c18',topic:'cursores',mode:'escribir',title:'Conteo de espacios por territorio e institución',prompt:'Crea un procedimiento con cursores anidados que recorra cada territorio y, dentro de él, cada institución que pertenezca a ese territorio. Para cada combinación, cuenta cuántos espacios físicos tiene esa institución y guarda el resultado (id_territorio, id_institucion, cantidad) en una tabla temporal.',
+solution:`CREATE PROCEDURE dbo.sp_conteo_territorio_institucion AS
+BEGIN
+    CREATE TABLE #resultado (id_territorio INT, id_institucion INT, cantidad INT)
+
+    DECLARE @id_terr INT
+    DECLARE cur_terr CURSOR FOR
+        SELECT id_territorio FROM territorio WHERE estado = 'A'
+    OPEN cur_terr
+    FETCH NEXT FROM cur_terr INTO @id_terr
+
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        DECLARE @id_inst INT
+        DECLARE cur_inst CURSOR FOR
+            SELECT id_institucion FROM institucion
+            WHERE id_territorio = @id_terr AND estado = 'A'
+        OPEN cur_inst
+        FETCH NEXT FROM cur_inst INTO @id_inst
+
+        WHILE @@FETCH_STATUS = 0
+        BEGIN
+            DECLARE @cant INT
+            SELECT @cant = COUNT(*)
+            FROM espacio_fisico
+            WHERE id_institucion = @id_inst
+
+            INSERT INTO #resultado VALUES (@id_terr, @id_inst, @cant)
+
+            FETCH NEXT FROM cur_inst INTO @id_inst
+        END
+
+        CLOSE cur_inst
+        DEALLOCATE cur_inst
+
+        FETCH NEXT FROM cur_terr INTO @id_terr
+    END
+
+    CLOSE cur_terr
+    DEALLOCATE cur_terr
+
+    SELECT * FROM #resultado
 END`}
 ];
 
 const SYLLABLES = {
+  'CREATE': ['CRE','ATE'],
   'PROCEDURE': ['PRO','CE','DU','RE'],
   'EXISTS': ['EX','ISTS'],
   'SELECT': ['SE','LECT'],
